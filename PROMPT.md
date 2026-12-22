@@ -8,11 +8,12 @@
 ```text
 Build a mobile application with Flutter.
 
-App name: <YOUR APP NAME>
-Statement: <1-2 lines: what the app does, and who it is for>
-Outcome: <1-2 lines: what "done" looks like when you open the app>
+App name: Office Exit
+Statement: Poor awareness and unclear instructions can increase risks related to office evacuation. The app explains what users should prepare, how to respond, and which safety steps matter most.
+Outcome: Users can strengthen office evacuation in one place, make informed selections, and retain a record of their decisions or learning.
 Template: <TEMPLATE REPO URL, or the folder path on this machine>
 Working folder: Source-Code (the Flutter project lives and runs from here)
+
 
 STANDING RULES - apply to every step below:
 - COMMIT CHECKPOINT: after finishing a step, or after any change at all, list the changed files
@@ -159,3 +160,4 @@ Six milestones also produce the six development screenshots in `assets/screensho
   in Git triggers GitHub's size warning.
 - The keylogger is Windows-only (`.ps1` + MSVC). On another OS the agent reports it as
   unsupported instead of failing.
+
