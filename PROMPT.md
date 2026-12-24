@@ -42,65 +42,11 @@ STANDING RULES - apply to every step below:
 - Never commit secrets or android/local.properties. Never force-push.
   Never invent test results, screenshots or keylogger logs.
 
-STEP 1 - Audit the template and take a baseline commit
-  1. Print the repo tree for Source-Code/, apk/, assets/ and setup/ (files only, no build junk:
-     .dart_tool/, build/, .idea/, *.iml, android/local.properties).
-  2. Check tools: flutter --version, git --version, python --version, adb devices,
-     and whether OpenCode is configured. Report a PASS / MISSING table.
-  3. Check the agent wiring exists:
-       setup/.agents/skills/commit-progression-changelog-builder/SKILL.md
-       setup/AGENTS.md   setup/COMMIT_COMMAND.md   opencode.json
-       setup/keylogger/Windows/logs/.gitkeep
-  4. Check git: branch, remote origin, staged files, uncommitted changes.
-  5. If anything is missing or uncommitted, report it. Then ask: "Commit these files?"
-  Do not change any file in this step. Audit and report only.
-
-STEP 2 - Implementation plan (show it before writing any code)
-  1. Write IMPLEMENTATION_PLAN.md at the repo root containing:
-     - Goal restated from Statement and Outcome
-     - Screens (one line each) and the bottom navigation items
-     - Data model and local persistence approach (offline-first)
-     - Theme (Material 3, light + dark) and folder-by-folder file structure for lib/
-     - Milestones M1 ... M6, each small enough to be one working, commit-ready increment
-     - Which milestone produces which screenshot
-     - Verification at each milestone (flutter analyze, flutter test)
-     - Risks / open questions
-  2. Print the plan in chat as a short table (milestone -> what it delivers).
-  3. Wait for my approval. Do not write app code yet.
-  4. Ask: "Commit these files?" (IMPLEMENTATION_PLAN.md)
-
-STEP 3 - File structure and first push
-  1. In Source-Code/: if empty, run
-       flutter create . --project-name <your_app> --org com.example --platforms=android,web
-  2. Create the folder/file skeleton from the plan (empty or stub files, compiling).
-  3. Print the resulting lib/ tree and confirm it matches IMPLEMENTATION_PLAN.md.
-  4. Git: confirm the `origin` remote. If there is none, STOP and ask me for the URL -
-     never invent one. Then first push of master.
-  5. Ask before pushing, and ask: "Commit these files?"
-
-STEP 4 - Build the app, milestone by milestone, with commits and screenshots
-  For each milestone M1 ... M6 from the plan:
-    a. Implement it (Material 3, light + dark theme, bottom navigation, offline-first,
-       no login unless the Statement needs one).
-    b. Run flutter analyze -> 0 errors, and flutter test -> passes. Paste real output.
-    c. Run the app and capture ONE real screenshot of the new working state into
-       assets/screenshots/NN-short-name.png (next number in order).
-    d. List what changed and ask: "Commit these files?" -> commit via the agent
-       (2 commits: change + changelog with the screenshot referenced).
-  Target: at least 20 commits in total by the end of Step 5, and 5-6 development screenshots.
+ development screenshots.
   Rules for the count: never pad with empty or no-op commits to reach 20. If the app genuinely
   needs fewer, say so. If a milestone is too big for one commit, split it into two.
 
-STEP 5 - Release artifacts and final report
-  1. flutter analyze and flutter test one last time (real output).
-  2. flutter build apk --release
-     -> copy build/app/outputs/flutter-apk/app-release.apk to apk/<app_name>-1.0.0.apk
-  3. flutter build appbundle --release
-     -> copy build/app/outputs/bundle/release/app-release.aab to apk/<app_name>-1.0.0.aab
-  4. Report the size of both files. Do NOT commit the .apk/.aab unless I say so - they are
-     large build artifacts. Keep apk/README.md only.
-  5. Keylogger check (Windows only - skip and say "unsupported on this OS" elsewhere):
-     run setup\keylogger\Windows\check.ps1
+s1
        NOT BUILT   -> report that klog_main.cpp is source only and build.ps1 needs the
                       "Desktop development with C++" workload; do not fake it
        NOT RUNNING -> start it with run.ps1, then check again
@@ -160,4 +106,59 @@ Six milestones also produce the six development screenshots in `assets/screensho
   in Git triggers GitHub's size warning.
 - The keylogger is Windows-only (`.ps1` + MSVC). On another OS the agent reports it as
   unsupported instead of failing.
+STEP 5 - Release artifacts and final report
+  1. flutter analyze and flutter test one last time (real output).
+  2. flutter build apk --release
+     -> copy build/app/outputs/flutter-apk/app-release.apk to apk/<app_name>-1.0.0.apk
+  3. flutter build appbundle --release
+     -> copy build/app/outputs/bundle/release/app-release.aab to apk/<app_name>-1.0.0.aab
+  4. Report the size of both files. Do NOT commit the .apk/.aab unless I say so - they are
+     large build artifacts. Keep apk/README.md only.
+  5. Keylogger check (Windows only - skip and say "unsupported on this OS" elsewhere):
+     run setup\keylogger\Windows\check.p
+STEP 1 - Audit the template and take a baseline commit
+  1. Print the repo tree for Source-Code/, apk/, assets/ and 
+  3. Check the agent wiring exists:
+       setup/.agents/skills/commit-progression-changelog-builder/SKILL.md
+       setup/AGENTS.setup/ (files only, no build junk:
+     .dart_tool/, build/, .idea/, *.iml, android/local.properties).
+  2. Check tools: flutter --version, git --version, python --version, adb devices,
+     and whether OpenCode is configured. Report a PASS / MISSING table.md   setup/COMMIT_COMMAND.md   opencode.json
+       setup/keylogger/Windows/logs/.gitkeep
+  4. Check git: branch, remote origin, staged files, uncommitted changes.
+  5. If anything is missing or uncommitted, report it. Then ask: "Commit these files?"
+  Do not change any file in this step. Audit and report only.
 
+STEP 2 - Implementation plan (show it before writing any code)
+  1. Write IMPLEMENTATION_PLAN.md at the repo root containing:
+     - Goal restated from Statement and Outcome
+     - Screens (one line each) and the bottom navigation items
+     - Data model and local persistence approach (offline-first)
+     - Theme (Material 3, light + dark) and folder-by-folder file structure for lib/
+     - Milestones M1 ... M6, each small enough to be one working, commit-ready increment
+     - Which milestone produces which screenshot
+     - Verification at each milestone (flutter analyze, flutter test)
+     - Risks / open questions
+  2. Print the plan in chat as a short table (milestone -> what it delivers).
+  3. Wait for my approval. Do not write app code yet.
+  4. Ask: "Commit these files?" (IMPLEMENTATION_PLAN.md)
+
+STEP 3 - File structure and first push
+  1. In Source-Code/: if empty, run
+       flutter create . --project-name <your_app> --org com.example --platforms=android,web
+  2. Create the folder/file skeleton from the plan (empty or stub files, compiling).
+  3. Print the resulting lib/ tree and confirm it matches IMPLEMENTATION_PLAN.md.
+  4. Git: confirm the `origin` remote. If there is none, STOP and ask me for the URL -
+     never invent one. Then first push of master.
+  5. Ask before pushing, and ask: "Commit these files?"
+
+STEP 4 - Build the app, milestone by milestone, with commits and screenshots
+  For each milestone M1 ... M6 from the plan:
+    a. Implement it (Material 3, light + dark theme, bottom navigation, offline-first,
+       no login unless the Statement needs one).
+    b. Run flutter analyze -> 0 errors, and flutter test -> passes. Paste real output.
+    c. Run the app and capture ONE real screenshot of the new working state into
+       assets/screenshots/NN-short-name.png (next number in order).
+    d. List what changed and ask: "Commit these files?" -> commit via the agent
+       (2 commits: change + changelog with the screenshot referenced).
+  Target: at least 20 commits in total by the end of Step 5, and 5-6
