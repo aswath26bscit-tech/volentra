@@ -135,7 +135,7 @@ class _EvacuationStatusScreenState extends State<EvacuationStatusScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<EvacuationStatus>(
-                      value: status,
+                      initialValue: status,
                       decoration: const InputDecoration(
                         labelText: 'Initial Status',
                       ),

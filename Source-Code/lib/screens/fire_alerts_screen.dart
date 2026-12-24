@@ -163,7 +163,7 @@ class _FireAlertsScreenState extends State<FireAlertsScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<FireAlertSeverity>(
-                      value: severity,
+                      initialValue: severity,
                       decoration: const InputDecoration(
                         labelText: 'Severity',
                       ),

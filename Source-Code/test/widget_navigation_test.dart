@@ -125,6 +125,7 @@ void main() {
     expect(find.text('Fire & Alarm Evacuation'), findsOneWidget);
     expect(find.text('Heavy Smoke & Low Visibility'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Fire & Alarm Evacuation'));
     await tester.tap(find.text('Fire & Alarm Evacuation'));
     await tester.pumpAndSettle();
 
@@ -247,12 +248,18 @@ void main() {
       findsOneWidget,
     );
 
+    await tester.ensureVisible(
+      find.byKey(const Key('checklist_toggle_chk-primary-exit')),
+    );
     await tester.tap(
       find.byKey(const Key('checklist_toggle_chk-primary-exit')),
     );
     await tester.pumpAndSettle();
     expect(find.text('1/16 complete'), findsOneWidget);
 
+    await tester.ensureVisible(
+      find.byKey(const Key('checklist_filter_routes')),
+    );
     await tester.tap(find.byKey(const Key('checklist_filter_routes')));
     await tester.pumpAndSettle();
     expect(find.text('Routes (1/4)'), findsOneWidget);

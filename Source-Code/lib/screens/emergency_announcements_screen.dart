@@ -129,7 +129,7 @@ class _EmergencyAnnouncementsScreenState
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: selectedAudience,
+                      initialValue: selectedAudience,
                       decoration: const InputDecoration(
                         labelText: 'Target Audience',
                         prefixIcon: Icon(Icons.groups_outlined),

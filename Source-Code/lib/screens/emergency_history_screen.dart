@@ -130,7 +130,7 @@ class _EmergencyHistoryScreenState extends State<EmergencyHistoryScreen> {
                         Expanded(
                           child: DropdownButtonFormField<
                               EmergencyHistoryCategory>(
-                            value: selectedCategory,
+                            initialValue: selectedCategory,
                             decoration: const InputDecoration(
                               labelText: 'Category',
                             ),
@@ -154,7 +154,7 @@ class _EmergencyHistoryScreenState extends State<EmergencyHistoryScreen> {
                         Expanded(
                           child:
                               DropdownButtonFormField<EmergencyHistoryOutcome>(
-                            value: selectedOutcome,
+                            initialValue: selectedOutcome,
                             decoration: const InputDecoration(
                               labelText: 'Outcome',
                             ),

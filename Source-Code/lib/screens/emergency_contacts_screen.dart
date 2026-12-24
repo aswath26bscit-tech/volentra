@@ -99,7 +99,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<EmergencyContactCategory>(
-                      value: selectedCategory,
+                      initialValue: selectedCategory,
                       decoration: const InputDecoration(
                         labelText: 'Category',
                         prefixIcon: Icon(Icons.category_outlined),

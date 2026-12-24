@@ -97,7 +97,7 @@ class _EmergencyReportingScreenState extends State<EmergencyReportingScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<IncidentType>(
-                      value: selectedType,
+                      initialValue: selectedType,
                       decoration: const InputDecoration(
                         labelText: 'Incident Category',
                       ),

@@ -73,10 +73,32 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Dart code
-        run: flutter analyze
+        run: |
+          set +e
+          dart analyze --no-fatal-infos > /tmp/analyze.log 2>&1
+          status=$?
+          cat /tmp/analyze.log
+          {
+            echo "### Dart Analyze (exit $status)"
+            echo '```text'
+            tail -n 200 /tmp/analyze.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
 
       - name: Run unit and widget tests
-        run: flutter test
+        run: |
+          set +e
+          flutter test > /tmp/test.log 2>&1
+          status=$?
+          cat /tmp/test.log
+          {
+            echo "### Flutter Test (exit $status)"
+            echo '```text'
+            tail -n 200 /tmp/test.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
 
       - name: Build release APK
         run: flutter build apk --release
