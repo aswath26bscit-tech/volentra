@@ -73,6 +73,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Dart code
+        id: analyze
         run: |
           set +e
           flutter analyze --no-fatal-infos --no-fatal-warnings > /tmp/analyze.log 2>&1
@@ -111,16 +112,44 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then
-            first_err=$(grep -A 18 -m 1 "EXCEPTION CAUGHT" /tmp/test.log | tr '\n' ' ' | cut -c1-1200)
-            uniq_errs=$(grep -E -A 2 "The following .* was thrown" /tmp/test.log | grep -v "^--$" | sort -u | head -n 30 | tr '\n' ' ' | cut -c1-1200)
-            fail_names=$(grep -E '\[E\]' /tmp/test.log | head -n 30 | tr '\n' ' ' | cut -c1-1200)
-            echo "::error title=First Test Exception::$first_err"
-            echo "::error title=Unique Test Exceptions::$uniq_errs"
-            echo "::error title=Failing Tests::$fail_names"
+            python3 - <<'PY'
+          import re
+          text = open('/tmp/test.log', 'r', encoding='utf-8', errors='replace').read()
+          blocks = re.split(r'(?=══╡ EXCEPTION CAUGHT BY )', text)
+          def emit(title, msg):
+              msg = re.sub(r'\s+', ' ', msg).strip()[:1400]
+              print(f"::error title={title}::{msg}")
+
+          tap_warns = len(re.findall(r'Warning: A call to tap\(\)', text))
+          print(f"::warning title=Tap Warnings::Found {tap_warns} off-screen/unhittable tap warnings")
+
+          seen = set()
+          for b in blocks[1:]:
+              if '_dependents.isEmpty' in b and 'dep' not in seen:
+                  seen.add('dep')
+                  emit('Dependents Assertion', b[:1400])
+              if 'Adaptive shell' in b and 'adaptive' not in seen:
+                  seen.add('adaptive')
+                  emit('Adaptive Shell Failure', b[:1400])
+              if 'Settings saves office profile' in b and 'settings' not in seen:
+                  seen.add('settings')
+                  emit('Settings Test Failure', b[:1400])
+              if 'RenderFlex overflowed' in b and 'overflow' not in seen:
+                  seen.add('overflow')
+                  emit('RenderFlex Overflow', b[:1400])
+          if 'adaptive' not in seen:
+              for b in blocks[1:]:
+                  if '761' in b:
+                      emit('Line 761 Failure', b[:1400])
+                      break
+          if not seen and len(blocks) > 1:
+              emit('First Exception', blocks[1][:1400])
+          PY
           fi
           exit $status
 
       - name: Build release APK
+        if: always() && steps.analyze.outcome == 'success'
         run: |
           set +e
           flutter build apk --release > /tmp/build-apk.log 2>&1
@@ -132,6 +161,7 @@ jobs:
           exit $status
 
       - name: Build release AAB
+        if: always() && steps.analyze.outcome == 'success'
         run: |
           set +e
           flutter build appbundle --release > /tmp/build-aab.log 2>&1
@@ -143,6 +173,7 @@ jobs:
           exit $status
 
       - name: Collect and report artifact sizes
+        if: always() && steps.analyze.outcome == 'success'
         run: |
           mkdir -p ../apk
           cp build/app/outputs/flutter-apk/app-release.apk ../apk/office_exit-1.0.0.apk
@@ -150,6 +181,7 @@ jobs:
           ls -lh ../apk/office_exit-1.0.0.apk ../apk/office_exit-1.0.0.aab
 
       - name: Upload APK artifact
+        if: always() && steps.analyze.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: office-exit-apk
@@ -158,6 +190,7 @@ jobs:
           retention-days: 30
 
       - name: Upload AAB artifact
+        if: always() && steps.analyze.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: office-exit-aab
