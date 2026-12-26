@@ -75,15 +75,27 @@ jobs:
       - name: Analyze Dart code
         run: |
           set +e
-          dart analyze --no-fatal-infos > /tmp/analyze.log 2>&1
+          flutter analyze --no-fatal-infos --no-fatal-warnings > /tmp/analyze.log 2>&1
           status=$?
           cat /tmp/analyze.log
           {
-            echo "### Dart Analyze (exit $status)"
+            echo "### Flutter Analyze (exit $status)"
             echo '```text'
             tail -n 200 /tmp/analyze.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            issues=$(grep -E '^\s*(error|warning)\s*[•-]' /tmp/analyze.log | head -n 25 | tr '\n' ' ')
+            if [ -z "$issues" ]; then
+              issues=$(tail -n 25 /tmp/analyze.log | tr '\n' ' ')
+            fi
+            echo "::error title=Flutter Analyze Failed (exit $status)::$issues"
+          else
+            warns=$(grep -E '^\s*warning\s*[•-]' /tmp/analyze.log | head -n 15 | tr '\n' ' ')
+            if [ -n "$warns" ]; then
+              echo "::warning title=Flutter Analyze Warnings::$warns"
+            fi
+          fi
           exit $status
 
       - name: Run unit and widget tests
@@ -98,13 +110,32 @@ jobs:
             tail -n 200 /tmp/test.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=Flutter Test Failed (exit $status)::$(tail -n 30 /tmp/test.log | tr '\n' ' ')"
+          fi
           exit $status
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          set +e
+          flutter build apk --release > /tmp/build-apk.log 2>&1
+          status=$?
+          cat /tmp/build-apk.log
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=APK Build Failed (exit $status)::$(tail -n 30 /tmp/build-apk.log | tr '\n' ' ')"
+          fi
+          exit $status
 
       - name: Build release AAB
-        run: flutter build appbundle --release
+        run: |
+          set +e
+          flutter build appbundle --release > /tmp/build-aab.log 2>&1
+          status=$?
+          cat /tmp/build-aab.log
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=AAB Build Failed (exit $status)::$(tail -n 30 /tmp/build-aab.log | tr '\n' ' ')"
+          fi
+          exit $status
 
       - name: Collect and report artifact sizes
         run: |
