@@ -101,7 +101,7 @@ jobs:
       - name: Run unit and widget tests
         run: |
           set +e
-          flutter test > /tmp/test.log 2>&1
+          flutter test --reporter expanded > /tmp/test.log 2>&1
           status=$?
           cat /tmp/test.log
           {
@@ -111,7 +111,12 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then
-            echo "::error title=Flutter Test Failed (exit $status)::$(tail -n 30 /tmp/test.log | tr '\n' ' ')"
+            first_err=$(grep -A 18 -m 1 "EXCEPTION CAUGHT" /tmp/test.log | tr '\n' ' ' | cut -c1-1200)
+            uniq_errs=$(grep -E -A 2 "The following .* was thrown" /tmp/test.log | grep -v "^--$" | sort -u | head -n 30 | tr '\n' ' ' | cut -c1-1200)
+            fail_names=$(grep -E '\[E\]' /tmp/test.log | head -n 30 | tr '\n' ' ' | cut -c1-1200)
+            echo "::error title=First Test Exception::$first_err"
+            echo "::error title=Unique Test Exceptions::$uniq_errs"
+            echo "::error title=Failing Tests::$fail_names"
           fi
           exit $status
 
